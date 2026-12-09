@@ -57,3 +57,10 @@ A `@playwright/test` és a `playwright-core` verziója a környezetben előtelep
 - Az űrlap `method="dialog"`, `action` nélkül; a szövegmezőknek nincs `name` attribútuma, és `autocomplete="off"` (űrlapelőzmények és -visszaállítás nélkül), `spellcheck="false"` (nincs felhős helyesírás-ellenőrzés).
 - Az előnézet gombja az inicializálásig tiltott, így az előtte érkező kattintás és Enter sem küld semmit.
 - Az előnézet az értékeket `textContent`-ként jeleníti meg, és nincs benne küldőgomb.
+
+## Források és tényállítások (Neptun Olaj)
+
+A felületi szöveg és az elérhetőség forrása a jóváhagyott brief. Összevetve: https://neptunolaj.hu/ és https://neptunolaj.hu/etelmaradek-elszallitas/.
+
+- Alátámasztott: Neptun Olaj – MHB Kft.; a +36 1 269 2216 telefonszám (a három közzétett szám egyike) és az info@neptunolaj.hu cím; az öt szolgáltatás; az éttermek, pizzériák és kifőzdék mint célcsoport; a két térség (Budapest és környéke, Balaton környéke) az ételmaradék-elszállítás oldalán.
+- Szándékosan kimarad: a lejárt akció, az alapítási év és a működési múlt, a díjmentességi állítás, a termékeredetre és -megfelelőségre vonatkozó állítások, az újrahasznosítási útvonalak, a partnerekre utalás, valamint minden ár, határidő, kapacitás és pontos lefedettség.
