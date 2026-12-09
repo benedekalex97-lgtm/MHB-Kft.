@@ -1,3 +1,5 @@
+/// <reference types="node" />
+// A Vercel a gyökér tsconfig.json-nal (böngészős típusok) ellenőrzi a függvényt, ezért a Node-típusokat itt kell behúzni.
 import { handleInquiry } from '../server/inquiry-handler.js';
 
 /**
