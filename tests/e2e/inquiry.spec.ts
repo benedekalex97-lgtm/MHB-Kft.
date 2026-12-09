@@ -1,248 +1,145 @@
 import { expect, test } from '@playwright/test';
-import { inquiry, openDemo, previewRows } from './helpers';
+import { API, fillValid, mockApi, openForm } from './helpers';
 
-test.describe('megkeresés és előnézet', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+test.describe('megkeresés', () => {
+  test('üres küldésnél mezőnként jelez, az első hibás mezőre visz, és nem küld', async ({ page }) => {
+    const requests = await mockApi(page);
+    await openForm(page);
+    await page.click('#submit-button');
 
-  test('fő CTA: új munkamenetben üres szolgáltatás, fókusz a szakasz címén', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.mainCta.click();
-    await expect(f.sectionTitle).toBeFocused();
-    await expect(f.editPanel).toBeVisible();
-    await expect(f.service).toHaveValue('');
-    await expect(f.service.locator('option:checked')).toHaveText('Válasszon szolgáltatást');
-    await expect(f.phone).toBeHidden();
-    await expect(f.email).toBeHidden();
+    await expect(page.locator('#szolgaltatas')).toBeFocused();
+    await expect(page.locator('#szolgaltatas-hiba')).toHaveText('Válasszon szolgáltatást.');
+    await expect(page.locator('#szolgaltatas')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#szolgaltatas')).toHaveAttribute('aria-describedby', /szolgaltatas-hiba/);
+    await expect(page.locator('#valaszmod-telefon')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#adatkezeles-hiba')).toBeVisible();
+    expect(requests).toHaveLength(0);
+
+    // Javítás közben a hiba eltűnik.
+    await page.selectOption('#szolgaltatas', 'Étolaj-beszerzés');
+    await expect(page.locator('#szolgaltatas-hiba')).toBeHidden();
+    await expect(page.locator('#szolgaltatas')).not.toHaveAttribute('aria-invalid', 'true');
   });
 
-  test('ételmaradékos CTA: előválasztja az ételmaradék-elszállítást, a többi értéket megtartja', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Zsírfogótisztítás');
-    await f.settlement.fill('Győr');
-    await f.emailRadio.check();
-    await f.email.fill('tulaj@pizzeria.hu');
-
-    await f.foodWasteCta.click();
-    await expect(f.sectionTitle).toBeFocused();
-    await expect(f.service).toHaveValue('Ételmaradék-elszállítás');
-    await expect(f.settlement).toHaveValue('Győr');
-    await expect(f.emailRadio).toBeChecked();
-    await expect(f.email).toHaveValue('tulaj@pizzeria.hu');
-
-    // Az előválasztás átállítható.
-    await f.service.selectOption('Étolaj-beszerzés');
-    await expect(f.service).toHaveValue('Étolaj-beszerzés');
+  test('a válaszmód szerint jelenik meg a telefon vagy az e-mail mező', async ({ page }) => {
+    await openForm(page);
+    await expect(page.locator('#telefon')).toBeHidden();
+    await expect(page.locator('#email')).toBeHidden();
+    await page.check('#valaszmod-email');
+    await expect(page.locator('#email')).toBeVisible();
+    await expect(page.locator('#telefon')).toBeHidden();
+    await page.check('#valaszmod-telefon');
+    await expect(page.locator('#telefon')).toBeVisible();
+    await expect(page.locator('#email')).toBeHidden();
   });
 
-  test('fő CTA megőrzi a már megadott értékeket, a szolgáltatást sem írja felül', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Ételmaradék-elszállítás');
-    await f.settlement.fill('Szeged');
-    await f.mainCta.click();
-    await expect(f.sectionTitle).toBeFocused();
-    await expect(f.service).toHaveValue('Ételmaradék-elszállítás');
-    await expect(f.settlement).toHaveValue('Szeged');
+  test('a böngésző e-mail-szabályával ellenőriz', async ({ page }) => {
+    await openForm(page);
+    await fillValid(page, 'email');
+    await page.fill('#email', 'elek@');
+    await page.click('#submit-button');
+    await expect(page.locator('#email')).toBeFocused();
+    await expect(page.locator('#email-hiba')).toContainText('érvényes e-mail-címet');
   });
 
-  test('üres űrlap: magyar hibaszövegek a mezők mellett, programozott társítással, fókusz az első hibán', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.submit.click();
+  test('sikeres küldés: egy JSON-kérés, visszaigazolás összegzéssel', async ({ page }) => {
+    const requests = await mockApi(page);
+    await openForm(page);
+    const url = page.url();
+    await fillValid(page);
+    await page.click('#submit-button');
 
-    await expect(f.errorFor('szolgaltatas')).toHaveText('Válasszon szolgáltatást.');
-    await expect(f.errorFor('telepules')).toHaveText('Adja meg a település nevét.');
-    await expect(f.errorFor('valaszmod')).toHaveText('Válassza ki, hogyan kér választ.');
-    await expect(f.service).toBeFocused();
+    await expect(page.locator('#sent-cim')).toBeFocused();
+    await expect(page.locator('#inquiry-edit')).toBeHidden();
+    expect(requests).toHaveLength(1);
+    const request = requests[0]!;
+    expect(request.method()).toBe('POST');
+    expect(request.headers()['content-type']).toContain('application/json');
+    expect(request.postDataJSON()).toEqual({
+      service: 'Zsírfogótisztítás',
+      settlement: 'Budaörs',
+      name: 'Teszt Elek',
+      business: 'Sarok Pizzéria',
+      channel: 'phone',
+      phone: '+36 30 123 4567',
+      email: '',
+      note: 'Havonta egyszer.',
+      consent: true,
+      website: '',
+    });
 
-    await expect(f.service).toHaveAttribute('aria-invalid', 'true');
-    await expect(f.service).toHaveAccessibleDescription('Válasszon szolgáltatást.');
-    await expect(f.settlement).toHaveAttribute('aria-invalid', 'true');
-    await expect(f.settlement).toHaveAccessibleDescription('Adja meg a település nevét.');
-    await expect(f.phoneRadio).toHaveAccessibleDescription('Válassza ki, hogyan kér választ.');
-    await expect(f.emailRadio).toHaveAccessibleDescription('Válassza ki, hogyan kér választ.');
-    await expect(f.previewPanel).toBeHidden();
-
-    // A javított mező hibája gépelés közben eltűnik.
-    await f.settlement.fill('Pécs');
-    await expect(f.errorFor('telepules')).toBeHidden();
-    await expect(f.settlement).not.toHaveAttribute('aria-invalid', 'true');
-    await expect(f.settlement).not.toHaveAttribute('aria-describedby', /telepules-hiba/);
-  });
-
-  test('a csak szóközt tartalmazó érték hibát ad, a fókusz az első hibás mezőre kerül', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Étolaj-beszerzés');
-    await f.settlement.fill('    ');
-    await f.phoneRadio.check();
-    await f.phone.fill('   ');
-    await f.submit.click();
-    await expect(f.settlement).toBeFocused();
-    await expect(f.errorFor('telepules')).toHaveText('Adja meg a település nevét.');
-    await expect(f.errorFor('telefon')).toHaveText('Adja meg a telefonszámot.');
-    await expect(f.errorFor('szolgaltatas')).toBeHidden();
-  });
-
-  test('telefonos út: hibás számok, majd előnézet Enterrel', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Használt sütőolaj elszállítása');
-    await f.settlement.fill('Hódmezővásárhely');
-    await f.phoneRadio.check();
-    await expect(f.phone).toBeVisible();
-    await expect(f.email).toBeHidden();
-    await expect(f.phone).toHaveAttribute('type', 'tel');
-    await expect(f.phone).toHaveAttribute('inputmode', 'tel');
-    await expect(f.phone).toHaveAccessibleDescription('Például: +36 30 123 4567');
-
-    for (const [value, message] of [
-      ['06 30 ABC 4567', 'A telefonszámban csak számjegy, szóköz, zárójel, kötőjel és az elején pluszjel szerepelhet.'],
-      ['12 34', 'A telefonszám 7–15 számjegyből álljon.'],
-      ['+36 30 1234 5678 9012', 'A telefonszám 7–15 számjegyből álljon.'],
-    ] as const) {
-      await f.phone.fill(value);
-      await f.submit.click();
-      await expect(f.errorFor('telefon')).toHaveText(message);
-      await expect(f.phone).toBeFocused();
-      await expect(f.phone).toHaveAccessibleDescription(`Például: +36 30 123 4567 ${message}`);
-    }
-
-    await f.phone.fill('+36 (30) 123-4567');
-    await f.phone.press('Enter');
-
-    await expect(f.previewPanel).toBeVisible();
-    await expect(f.editPanel).toBeHidden();
-    await expect(f.previewTitle).toBeFocused();
-    expect(await previewRows(page)).toEqual([
-      ['Szolgáltatás', 'Használt sütőolaj elszállítása'],
-      ['Település', 'Hódmezővásárhely'],
-      ['Válaszmód', 'Visszahívást kérek'],
-      ['Telefonszám', '+36 (30) 123-4567'],
+    const summary = page.locator('#sent-summary');
+    await expect(summary.locator('dt')).toHaveText([
+      'Szolgáltatás',
+      'Település',
+      'Név',
+      'Vendéglátóhely',
+      'Válaszmód',
+      'Telefonszám',
+      'Megjegyzés',
     ]);
+    await expect(summary).toContainText('Sarok Pizzéria');
+    expect(page.url()).toBe(url);
 
-    // Nincs küldőgomb, és nincs sikeres küldést vagy vállalást jelző szöveg.
-    await expect(f.previewPanel.getByRole('button')).toHaveText(['Adatok módosítása']);
-    await expect(f.previewPanel.locator('[type="submit"], form')).toHaveCount(0);
-    const previewText = await f.previewPanel.innerText();
-    expect(previewText).toContain('nem küldtük el');
-    expect(previewText).not.toMatch(/sikeres|köszönjük|elküldtük|hamarosan|felvesszük|vállal/i);
+    await page.click('#new-inquiry');
+    await expect(page.locator('#szolgaltatas')).toBeFocused();
+    await expect(page.locator('#szolgaltatas')).toHaveValue('');
+    await expect(page.locator('#nev')).toHaveValue('');
+    await expect(page.locator('#telefon')).toBeHidden();
   });
 
-  test('e-mailes út: hibás formátum, majd előnézet', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Zsírfogótisztítás');
-    await f.settlement.fill('Nyíregyháza');
-    await f.emailRadio.check();
-    await expect(f.email).toBeVisible();
-    await expect(f.phone).toBeHidden();
-    await expect(f.email).toHaveAttribute('type', 'email');
-
-    for (const value of ['tulaj@', 'tulaj.kifozde.hu', 'tulaj @kifozde.hu']) {
-      await f.email.fill(value);
-      await f.submit.click();
-      await expect(f.errorFor('email')).toHaveText('Adjon meg érvényes e-mail-címet, például: nev@pelda.hu.');
-      await expect(f.email).toBeFocused();
-    }
-    await f.email.fill('   ');
-    await f.submit.click();
-    await expect(f.errorFor('email')).toHaveText('Adja meg az e-mail-címet.');
-
-    await f.email.fill('tulaj@kifozde.hu');
-    await f.submit.click();
-    await expect(f.previewTitle).toBeFocused();
-    expect(await previewRows(page)).toEqual([
-      ['Szolgáltatás', 'Zsírfogótisztítás'],
-      ['Település', 'Nyíregyháza'],
-      ['Válaszmód', 'E-mailben kérek választ'],
-      ['E-mail-cím', 'tulaj@kifozde.hu'],
-    ]);
+  test('a szerver mezőhibáit a mezőkhöz rendeli', async ({ page }) => {
+    await mockApi(page, 422, { ok: false, code: 'invalid', errors: [{ field: 'name', message: 'Adja meg a nevét.' }] });
+    await openForm(page);
+    await fillValid(page);
+    await page.click('#submit-button');
+    await expect(page.locator('#nev')).toBeFocused();
+    await expect(page.locator('#nev-hiba')).toHaveText('Adja meg a nevét.');
   });
 
-  test('csatornaváltás: az inaktív elérhetőség kimarad az ellenőrzésből és az előnézetből', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Étolaj-beszerzés');
-    await f.settlement.fill('Kecskemét');
-    await f.phoneRadio.check();
-    await f.phone.fill('abc');
-    await f.submit.click();
-    await expect(f.errorFor('telefon')).toBeVisible();
+  test('küldési hibánál figyelmeztet, telefonos lehetőséggel, és megtartja az adatokat', async ({ page }) => {
+    await mockApi(page, 502, { ok: false, code: 'send_failed' });
+    await openForm(page);
+    await fillValid(page);
+    await page.click('#submit-button');
 
-    await f.emailRadio.check();
-    await expect(f.phone).toBeHidden();
-    await expect(f.errorFor('telefon')).toBeHidden();
-    await expect(f.email).toBeVisible();
-    await f.email.fill('rendeles@etterem.hu');
-    await f.submit.click();
-
-    await expect(f.previewTitle).toBeFocused();
-    const rows = await previewRows(page);
-    expect(rows).toContainEqual(['E-mail-cím', 'rendeles@etterem.hu']);
-    expect(rows.map(([label]) => label)).not.toContain('Telefonszám');
-    expect(JSON.stringify(rows)).not.toContain('abc');
+    const alert = page.getByRole('alert');
+    await expect(alert).toContainText('Most nem sikerült elküldeni');
+    await expect(alert.getByRole('link', { name: '+36 1 269 2216' })).toHaveAttribute('href', 'tel:+3612692216');
+    await expect(page.locator('#nev')).toHaveValue('Teszt Elek');
+    await expect(page.locator('#submit-button')).toBeEnabled();
   });
 
-  test('visszaszerkesztés: az űrlap a megadott értékekkel nyílik, fókusz az első mezőn', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Ételmaradék-elszállítás');
-    await f.settlement.fill('Tiszaújváros');
-    await f.phoneRadio.check();
-    await f.phone.fill('06 30 123 4567');
-    await f.submit.click();
-    await expect(f.previewTitle).toBeFocused();
-
-    await f.editButton.click();
-    await expect(f.editPanel).toBeVisible();
-    await expect(f.previewPanel).toBeHidden();
-    await expect(f.service).toBeFocused();
-    await expect(f.service).toHaveValue('Ételmaradék-elszállítás');
-    await expect(f.settlement).toHaveValue('Tiszaújváros');
-    await expect(f.phoneRadio).toBeChecked();
-    await expect(f.phone).toHaveValue('06 30 123 4567');
+  test('hálózati hibánál is figyelmeztet', async ({ page }) => {
+    await page.route(API, (route) => route.abort('internetdisconnected'));
+    await openForm(page);
+    await fillValid(page);
+    await page.click('#submit-button');
+    await expect(page.getByRole('alert')).toContainText('Nem sikerült kapcsolódni');
   });
 
-  test('előnézetből mindkét CTA a szerkesztési nézetet nyitja; az ételmaradékos csak a szolgáltatást állítja', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    await f.service.selectOption('Étolaj-beszerzés');
-    await f.settlement.fill('Eger');
-    await f.phoneRadio.check();
-    await f.phone.fill('+36 1 234 5678');
-    await f.submit.click();
-    await expect(f.previewPanel).toBeVisible();
+  test('az ételmaradékos gomb előválasztja a szolgáltatást, az általános megtartja a beírtat', async ({ page }) => {
+    await openForm(page);
+    await page.selectOption('#szolgaltatas', 'Zsírfogótisztítás');
+    await page.locator('.hero [data-cta="general"]').click();
+    await expect(page.locator('#szolgaltatas')).toBeFocused();
+    await expect(page.locator('#szolgaltatas')).toHaveValue('Zsírfogótisztítás');
 
-    await f.mainCta.click();
-    await expect(f.editPanel).toBeVisible();
-    await expect(f.previewPanel).toBeHidden();
-    await expect(f.sectionTitle).toBeFocused();
-    await expect(f.service).toHaveValue('Étolaj-beszerzés');
-
-    await f.submit.click();
-    await expect(f.previewPanel).toBeVisible();
-    await f.foodWasteCta.click();
-    await expect(f.editPanel).toBeVisible();
-    await expect(f.sectionTitle).toBeFocused();
-    await expect(f.service).toHaveValue('Ételmaradék-elszállítás');
-    await expect(f.settlement).toHaveValue('Eger');
-    await expect(f.phone).toHaveValue('+36 1 234 5678');
+    await page.locator('[data-cta="food-waste"]').click();
+    await expect(page.locator('#szolgaltatas')).toBeFocused();
+    await expect(page.locator('#szolgaltatas')).toHaveValue('Ételmaradék-elszállítás');
   });
 
-  test('a kitöltött értékek szövegként jelennek meg', async ({ page }) => {
-    await openDemo(page);
-    const f = inquiry(page);
-    const hostile = '<img src=x onerror="window.__xss=1">Bük';
-    await f.service.selectOption('Étolaj-beszerzés');
-    await f.settlement.fill(hostile);
-    await f.emailRadio.check();
-    await f.email.fill('a@b.hu');
-    await f.submit.click();
-    expect(await previewRows(page)).toContainEqual(['Település', hostile]);
-    await expect(f.previewPanel.locator('img')).toHaveCount(0);
-    expect(await page.evaluate(() => (window as { __xss?: number }).__xss)).toBeUndefined();
+  test('az ételmaradék oldalról érkezve előválasztott a szolgáltatás', async ({ page }) => {
+    await page.goto('/etelmaradek-elszallitas/');
+    await page.locator('.page-head').getByRole('link', { name: /Egyeztetést kérek/ }).click();
+    await expect(page).toHaveURL(/#egyeztetes-etelmaradek$/);
+    await expect(page.locator('#szolgaltatas')).toHaveValue('Ételmaradék-elszállítás');
+  });
+
+  test('a valódi végpont hibás kérésre 422-t ad (e-mail nélkül)', async ({ request }) => {
+    const response = await request.post('/api/megkereses', { data: {} });
+    expect(response.status()).toBe(422);
+    expect((await response.json()).code).toBe('invalid');
   });
 });

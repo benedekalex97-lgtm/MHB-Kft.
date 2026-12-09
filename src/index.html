@@ -2,26 +2,363 @@
 <html lang="hu">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="referrer" content="no-referrer" />
-    <title>AxFlow – ügyféldemók</title>
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23202923'/%3E%3C/svg%3E"
+    <title>Neptun Olaj – Étolaj és elszállítás vendéglátóhelyeknek</title>
+    <meta
+      name="description"
+      content="Napraforgó- és pálmaolaj szállítása, használt sütőolaj és ételmaradék elszállítása, zsírfogótisztítás éttermeknek, pizzériáknak és kifőzdéknek. Hívja a +36 1 269 2216 számot."
     />
-    <link rel="stylesheet" href="./index.css" />
+    <link rel="canonical" href="https://neptunolaj.hu/" />
+    <meta property="og:url" content="https://neptunolaj.hu/" />
+    <meta property="og:title" content="Neptun Olaj – Hozzuk a friss olajat. Visszük a használtat." />
+    <meta
+      property="og:description"
+      content="Étolaj-beszerzés, használt sütőolaj és ételmaradék elszállítása, zsírfogótisztítás vendéglátóhelyeknek."
+    />
+    <!-- @include head-common.html -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Neptun Olaj",
+        "legalName": "MHB Kft.",
+        "url": "https://neptunolaj.hu/",
+        "logo": "https://neptunolaj.hu/apple-touch-icon.png",
+        "email": "info@neptunolaj.hu",
+        "telephone": "+36 1 269 2216"
+      }
+    </script>
   </head>
   <body>
-    <main class="demo-index">
-      <h1>Ügyféldemók</h1>
-      <p class="demo-index__lead">Helyi, prezentálható bemutató oldalak. Éles beküldés egyik demóban sincs.</p>
-      <ul class="demo-index__list">
-        <li>
-          <a href="neptun-olaj/">Neptun Olaj – étolaj és elszállítás vendéglátóhelyeknek</a>
-          <span class="demo-index__meta">MHB Kft. · <code>/neptun-olaj/</code></span>
-        </li>
-      </ul>
+    <!-- @include header.html -->
+
+    <main id="tartalom" tabindex="-1">
+      <section class="hero" aria-labelledby="hero-cim">
+        <div class="wrap hero__grid">
+          <div class="hero__head">
+            <p class="eyebrow">Éttermeknek, pizzériáknak, kifőzdéknek</p>
+            <h1 class="hero__title" id="hero-cim">
+              <span class="hero__line">Hozzuk a <span class="ink ink--fresh">friss olajat</span>.</span>
+              <span class="hero__line hero__line--second">Visszük a <span class="ink ink--spent">használtat</span>.</span>
+            </h1>
+          </div>
+
+          <div class="hero__body">
+            <p class="hero__lead">
+              Napraforgó- és pálmaolajat szállítunk, elvisszük a használt sütőolajat és az
+              ételmaradékot, és a zsírfogót is kitisztítjuk.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#egyeztetes" data-cta="general">Egyeztetést kérek</a>
+              <a class="btn btn--quiet" href="tel:+3612692216" data-call-link="hero">
+                <!-- @include icons/phone.svg -->
+                <span>+36 1 269 2216</span>
+              </a>
+            </div>
+          </div>
+
+          <figure class="oil-scale" aria-labelledby="olajskala-felirat">
+            <figcaption class="visually-hidden" id="olajskala-felirat">
+              Olajskála: a friss, aranysárga olajtól a sötétbarna, használt olajig. A friss olajat
+              mi hozzuk, a használtat mi visszük el.
+            </figcaption>
+            <div class="oil-scale__label oil-scale__label--fresh" aria-hidden="true">
+              <!-- @include icons/canister.svg -->
+              <p><span>Friss olaj</span><strong>ezt hozzuk</strong></p>
+            </div>
+            <div class="oil-scale__shelf" aria-hidden="true">
+              <span class="vial"></span><span class="vial"></span><span class="vial"></span><span class="vial"></span><span class="vial"></span><span class="vial"></span><span class="vial"></span>
+            </div>
+            <div class="oil-scale__label oil-scale__label--used" aria-hidden="true">
+              <p><span>Használt olaj</span><strong>ezt visszük</strong></p>
+              <!-- @include icons/drum.svg -->
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section services" id="szolgaltatasok" aria-labelledby="szolgaltatasok-cim">
+        <div class="wrap">
+          <header class="section-head">
+            <h2 id="szolgaltatasok-cim">Két irány, egy partner</h2>
+            <p class="section-head__lead">
+              Ami a konyhába érkezik, és ami a konyhán marad: mindkettőről velünk egyeztethet.
+            </p>
+          </header>
+
+          <div class="directions">
+            <section class="direction direction--in" id="beszallitas" aria-labelledby="beszallitas-cim">
+              <h3 class="direction__title" id="beszallitas-cim">
+                <span class="direction__tag">Beszállítás</span>
+                Friss olaj a konyhába
+              </h3>
+              <ul class="service-list">
+                <li class="service" id="napraforgoolaj">
+                  <!-- @include icons/sunflower.svg -->
+                  <div>
+                    <h4 class="service__title">Napraforgóolaj</h4>
+                    <p>Saját márkás napraforgó-étolaj a mindennapi sütéshez és főzéshez.</p>
+                  </div>
+                </li>
+                <li class="service" id="palmaolaj">
+                  <!-- @include icons/palm.svg -->
+                  <div>
+                    <h4 class="service__title">Pálmaolaj</h4>
+                    <p>Jól bírja a magas hőfokot, ezért a hosszabb, tartós sütéshez is kiadós választás.</p>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="direction direction--out" id="elszallitas" aria-labelledby="elszallitas-cim">
+              <h3 class="direction__title" id="elszallitas-cim">
+                <span class="direction__tag">Elszállítás</span>
+                Ami a konyhán marad
+              </h3>
+              <ul class="service-list">
+                <li class="service" id="hasznalt-sutoolaj">
+                  <!-- @include icons/drum.svg -->
+                  <div>
+                    <h4 class="service__title">Használt sütőolaj elszállítása</h4>
+                    <p>
+                      Begyűjtjük a használt étolajat és sütőzsiradékot. Minőségtől függően
+                      újrahasznosításra vagy ártalmatlanításra kerül, többnyire bioüzemanyag lesz belőle.
+                    </p>
+                  </div>
+                </li>
+                <li class="service" id="etelmaradek">
+                  <!-- @include icons/bin.svg -->
+                  <div>
+                    <h4 class="service__title">Ételmaradék-elszállítás</h4>
+                    <p>
+                      Elszállítjuk a konyhán keletkező ételmaradékot és ételhulladékot, amely
+                      biogázüzemben hasznosul.
+                    </p>
+                    <a class="link-arrow" href="/etelmaradek-elszallitas/">
+                      Részletek az ételmaradék-elszállításról
+                      <!-- @include icons/arrow.svg -->
+                    </a>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="service service--wide" id="zsirfogo">
+            <!-- @include icons/grease-trap.svg -->
+            <div>
+              <h3 class="service__title">Zsírfogótisztítás</h3>
+              <p>
+                Ahol olajjal főznek, ott a zsírfogó is megtelik zsírral és iszappal. Alkalmanként
+                vagy beütemezett rendszerességgel kitisztítjuk.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section audience" aria-labelledby="kinek-cim">
+        <div class="wrap">
+          <h2 class="audience__title" id="kinek-cim">Kiknek dolgozunk</h2>
+          <ul class="audience__list">
+            <li>Éttermek</li>
+            <li>Pizzériák</li>
+            <li>Kifőzdék</li>
+            <li>Pékségek</li>
+            <li>Cukrászdák</li>
+            <li>Üzemi konyhák</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section steps" aria-labelledby="folyamat-cim">
+        <div class="wrap">
+          <header class="section-head">
+            <h2 id="folyamat-cim">Így indul az együttműködés</h2>
+          </header>
+          <ol class="steps__list">
+            <li class="step">
+              <h3 class="step__title">Megkeres minket</h3>
+              <p>
+                Hívjon, vagy küldje el az űrlapot. Elég a szolgáltatás, a település és egy
+                elérhetőség.
+              </p>
+            </li>
+            <li class="step">
+              <h3 class="step__title">Egyeztetünk</h3>
+              <p>
+                Tisztázzuk, milyen olajra vagy elszállításra van szüksége, mekkora mennyiségben,
+                milyen gyakran és milyen díjjal.
+              </p>
+            </li>
+            <li class="step">
+              <h3 class="step__title">Megállapodunk</h3>
+              <p>Ha minden stimmel, rögzítjük az első szállítás vagy elszállítás részleteit.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="etelmaradek-cim">
+        <div class="wrap">
+          <div class="food-waste">
+            <div class="food-waste__art" aria-hidden="true">
+              <!-- @include icons/bin.svg -->
+            </div>
+            <div class="food-waste__copy">
+              <h2 id="etelmaradek-cim">Ételmaradék-elszállítás</h2>
+              <ul class="regions" aria-label="Térségek">
+                <li>Budapest és környéke</li>
+                <li>Balaton térsége</li>
+              </ul>
+              <p>
+                A pontos kiszolgálás a település és az átvételi feltételek alapján derül ki. Más
+                település esetén is kérhet egyedi egyeztetést.
+              </p>
+              <p>
+                Az első egyeztetésen tisztázható, milyen ételmaradékról van szó, milyen edényzet
+                szükséges, mekkora a várható mennyiség, milyen gyakran lenne szükség elszállításra,
+                és milyen díjjal járna.
+              </p>
+              <div class="food-waste__actions">
+                <a class="btn btn--primary" href="#egyeztetes" data-cta="food-waste"
+                  >Egyeztetést kérek<span class="visually-hidden"> ételmaradék-elszállításról</span></a
+                >
+                <a class="link-arrow" href="/etelmaradek-elszallitas/">
+                  Részletek
+                  <!-- @include icons/arrow.svg -->
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section contact" id="kapcsolat" aria-labelledby="egyeztetes-cim">
+        <span class="anchor" id="egyeztetes"></span>
+        <span class="anchor" id="egyeztetes-etelmaradek"></span>
+        <div class="wrap contact__grid">
+          <div class="contact__intro">
+            <h2 id="egyeztetes-cim" tabindex="-1">Kérjen egyeztetést</h2>
+            <p class="contact__lead">
+              Néhány adat elég. A részleteket a választott módon, telefonon vagy e-mailben
+              egyeztetjük.
+            </p>
+            <div class="direct">
+              <p class="direct__label">Inkább beszélne?</p>
+              <a class="direct__phone" href="tel:+3612692216" data-call-link="contact">
+                <!-- @include icons/phone.svg -->
+                +36 1 269 2216
+              </a>
+              <a class="direct__mail" href="mailto:info@neptunolaj.hu">info@neptunolaj.hu</a>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div id="inquiry-edit">
+              <form class="inquiry-form" id="inquiry-form" method="dialog" novalidate autocomplete="off">
+                <p class="form-note">A csillaggal jelölt mezők kitöltése kötelező.</p>
+
+                <div class="field" data-field="service">
+                  <label class="field__label" for="szolgaltatas">Szolgáltatás <span class="req" aria-hidden="true">*</span></label>
+                  <select class="field__control field__control--select" id="szolgaltatas" required>
+                    <option value="">Válasszon szolgáltatást</option>
+                    <option value="Étolaj-beszerzés">Étolaj-beszerzés</option>
+                    <option value="Használt sütőolaj elszállítása">Használt sütőolaj elszállítása</option>
+                    <option value="Ételmaradék-elszállítás">Ételmaradék-elszállítás</option>
+                    <option value="Zsírfogótisztítás">Zsírfogótisztítás</option>
+                  </select>
+                  <p class="field__error" id="szolgaltatas-hiba" hidden></p>
+                </div>
+
+                <div class="field-row">
+                  <div class="field" data-field="settlement">
+                    <label class="field__label" for="telepules">Település <span class="req" aria-hidden="true">*</span></label>
+                    <input class="field__control" id="telepules" type="text" required maxlength="100" autocomplete="address-level2" autocapitalize="words" spellcheck="false" />
+                    <p class="field__error" id="telepules-hiba" hidden></p>
+                  </div>
+                  <div class="field" data-field="name">
+                    <label class="field__label" for="nev">Név <span class="req" aria-hidden="true">*</span></label>
+                    <input class="field__control" id="nev" type="text" required maxlength="100" autocomplete="name" autocapitalize="words" spellcheck="false" />
+                    <p class="field__error" id="nev-hiba" hidden></p>
+                  </div>
+                </div>
+
+                <div class="field" data-field="business">
+                  <label class="field__label" for="vendeglatohely">Vendéglátóhely neve <span class="optional">(nem kötelező)</span></label>
+                  <input class="field__control" id="vendeglatohely" type="text" maxlength="120" autocomplete="organization" spellcheck="false" />
+                  <p class="field__error" id="vendeglatohely-hiba" hidden></p>
+                </div>
+
+                <fieldset class="field field--choice" data-field="channel">
+                  <legend class="field__label">Hogyan kér választ? <span class="req" aria-hidden="true">*</span></legend>
+                  <div class="choices">
+                    <label class="choice" for="valaszmod-telefon">
+                      <input class="choice__input" id="valaszmod-telefon" type="radio" name="valaszmod" value="phone" required />
+                      <span>Visszahívást kérek</span>
+                    </label>
+                    <label class="choice" for="valaszmod-email">
+                      <input class="choice__input" id="valaszmod-email" type="radio" name="valaszmod" value="email" required />
+                      <span>E-mailben kérek választ</span>
+                    </label>
+                  </div>
+                  <p class="field__error" id="valaszmod-hiba" hidden></p>
+                </fieldset>
+
+                <div class="field" data-field="phone" id="telefon-mezo" hidden>
+                  <label class="field__label" for="telefon">Telefonszám <span class="req" aria-hidden="true">*</span></label>
+                  <p class="field__hint" id="telefon-sugo">Például: +36 30 123 4567</p>
+                  <input class="field__control" id="telefon" type="tel" inputmode="tel" required maxlength="30" autocomplete="tel" spellcheck="false" aria-describedby="telefon-sugo" />
+                  <p class="field__error" id="telefon-hiba" hidden></p>
+                </div>
+
+                <div class="field" data-field="email" id="email-mezo" hidden>
+                  <label class="field__label" for="email">E-mail-cím <span class="req" aria-hidden="true">*</span></label>
+                  <input class="field__control" id="email" type="email" inputmode="email" required maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false" />
+                  <p class="field__error" id="email-hiba" hidden></p>
+                </div>
+
+                <div class="field" data-field="note">
+                  <label class="field__label" for="megjegyzes">Megjegyzés <span class="optional">(nem kötelező)</span></label>
+                  <p class="field__hint" id="megjegyzes-sugo">Például: milyen olajat használ, vagy mekkora mennyiséggel számol.</p>
+                  <textarea class="field__control field__control--area" id="megjegyzes" rows="4" maxlength="1000" spellcheck="false" aria-describedby="megjegyzes-sugo"></textarea>
+                  <p class="field__error" id="megjegyzes-hiba" hidden></p>
+                </div>
+
+                <div class="field field--consent" data-field="consent">
+                  <label class="consent" for="adatkezeles">
+                    <input class="consent__input" id="adatkezeles" type="checkbox" required />
+                    <span>Elolvastam az <a href="/adatkezeles/">adatkezelési tájékoztatót</a>. <span class="req" aria-hidden="true">*</span></span>
+                  </label>
+                  <p class="field__error" id="adatkezeles-hiba" hidden></p>
+                </div>
+
+                <div class="trap" aria-hidden="true">
+                  <label for="weboldal">Weboldal (ezt a mezőt hagyja üresen)</label>
+                  <input id="weboldal" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div class="form-alert" id="form-alert" role="alert" hidden></div>
+
+                <button class="btn btn--primary btn--submit" id="submit-button" type="submit" disabled>
+                  <span class="btn__label">Megkeresés elküldése</span>
+                </button>
+              </form>
+              <noscript>
+                <p class="form-note">Az űrlap küldéséhez engedélyezze a JavaScriptet, vagy hívjon minket: +36 1 269 2216.</p>
+              </noscript>
+            </div>
+
+            <div class="sent" id="inquiry-sent" hidden>
+              <h3 class="sent__title" id="sent-cim" tabindex="-1">Megkaptuk a megkeresését</h3>
+              <p>A megadott elérhetőségen keressük. Ha addig kérdése van, hívjon minket: <a href="tel:+3612692216">+36 1 269 2216</a>.</p>
+              <dl class="summary" id="sent-summary"></dl>
+              <button class="btn btn--quiet" id="new-inquiry" type="button">Új megkeresés</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <!-- @include footer.html -->
   </body>
 </html>

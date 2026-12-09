@@ -1,0 +1,27 @@
+/* JavaScript nélkül a mobilmenü nyitva marad, a menügomb rejtve. */
+.menu-toggle {
+  display: none !important;
+}
+
+.site-nav {
+  display: block;
+  flex-basis: 100%;
+  order: 10;
+}
+
+.site-header__inner {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1023px) {
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    padding-bottom: 8px;
+  }
+
+  .site-nav__link {
+    border: 0;
+  }
+}

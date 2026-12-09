@@ -1,57 +1,36 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Request } from '@playwright/test';
 
-export const DEMO_PATH = '/neptun-olaj/';
-export const PHONE_HREF = 'tel:+3612692216';
+export const PAGES = ['/', '/etelmaradek-elszallitas/', '/adatkezeles/', '/impresszum/', '/404.html'] as const;
 
-/** Megnyitja a demót, és megvárja, hogy az űrlap inicializálódjon. */
-export async function openDemo(page: Page): Promise<void> {
-  await page.goto(DEMO_PATH);
-  await expect(page.locator('#inquiry-form')).toHaveAttribute('data-ready', 'true');
-}
+export const API = '**/api/megkereses';
 
-export function inquiry(page: Page) {
-  return {
-    sectionTitle: page.getByRole('heading', { level: 2, name: 'Egyeztetés a telephelyről' }),
-    service: page.getByLabel('Szolgáltatás', { exact: true }),
-    settlement: page.getByLabel('Település', { exact: true }),
-    channelGroup: page.getByRole('group', { name: 'Hogyan kér választ?' }),
-    phoneRadio: page.getByRole('radio', { name: 'Visszahívást kérek' }),
-    emailRadio: page.getByRole('radio', { name: 'E-mailben kérek választ' }),
-    phone: page.getByLabel('Telefonszám', { exact: true }),
-    email: page.getByLabel('E-mail-cím', { exact: true }),
-    submit: page.getByRole('button', { name: 'Megkeresés előnézete' }),
-    editPanel: page.locator('#inquiry-edit'),
-    previewPanel: page.locator('#inquiry-preview'),
-    previewTitle: page.getByRole('heading', { level: 3, name: 'Megkeresés előnézete' }),
-    editButton: page.getByRole('button', { name: 'Adatok módosítása' }),
-    mainCta: page.locator('a[data-cta="general"]'),
-    foodWasteCta: page.locator('a[data-cta="food-waste"]'),
-    errorFor: (id: string) => page.locator(`#${id}-hiba`),
-  };
-}
-
-/** Az előnézet sorai [címke, érték] párokként. */
-export async function previewRows(page: Page): Promise<[string, string][]> {
-  return page.locator('#preview-list .preview__row').evaluateAll((rows) =>
-    rows.map((row) => [
-      row.querySelector('dt')?.textContent ?? '',
-      row.querySelector('dd')?.textContent ?? '',
-    ]),
-  );
-}
-
-/** Konzolhibák, oldalhibák és sikertelen betöltések gyűjtése. */
-export function collectProblems(page: Page): string[] {
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') {
-      problems.push(`${message.type()}: ${message.text()}`);
-    }
+/** Az API válaszának helyettesítése; a beérkezett kéréseket gyűjti. */
+export async function mockApi(page: Page, status = 200, body: unknown = { ok: true }): Promise<Request[]> {
+  const requests: Request[] = [];
+  await page.route(API, async (route) => {
+    requests.push(route.request());
+    await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   });
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
-  page.on('requestfailed', (request) => problems.push(`requestfailed: ${request.url()}`));
-  page.on('response', (response) => {
-    if (response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
-  });
-  return problems;
+  return requests;
+}
+
+export async function openForm(page: Page, path = '/'): Promise<void> {
+  await page.goto(path);
+  await expect(page.locator('#submit-button')).toBeEnabled();
+}
+
+export async function fillValid(page: Page, channel: 'phone' | 'email' = 'phone'): Promise<void> {
+  await page.selectOption('#szolgaltatas', 'Zsírfogótisztítás');
+  await page.fill('#telepules', 'Budaörs');
+  await page.fill('#nev', 'Teszt Elek');
+  await page.fill('#vendeglatohely', 'Sarok Pizzéria');
+  if (channel === 'phone') {
+    await page.check('#valaszmod-telefon');
+    await page.fill('#telefon', '+36 30 123 4567');
+  } else {
+    await page.check('#valaszmod-email');
+    await page.fill('#email', 'elek@pelda.hu');
+  }
+  await page.fill('#megjegyzes', 'Havonta egyszer.');
+  await page.check('#adatkezeles');
 }
