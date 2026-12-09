@@ -23,7 +23,7 @@ export default defineConfig({
   // A tesztek a buildelt kimenetet nézik, így a CSP is érvényben van.
   webServer: {
     command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
-    url: `${baseURL}/neptun-olaj/`,
+    url: `${baseURL}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

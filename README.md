@@ -1,66 +1,76 @@
-# AxFlow ügyféldemók – MHB Kft. (Neptun Olaj)
+# Neptun Olaj (MHB Kft.) – weboldal
 
-Helyi, prezentálható bemutató oldalak. Vite + TypeScript, keretrendszer nélkül, többoldalas (MPA) buildként.
+A neptunolaj.hu új weboldala: étolaj-beszerzés, használt sütőolaj és ételmaradék elszállítása,
+zsírfogótisztítás vendéglátóhelyeknek. Vite + TypeScript, keretrendszer nélkül, többoldalas
+statikus buildként, egyetlen szerverfüggvénnyel (megkeresés küldése e-mailben).
 
-## Útvonalak
+Élesítés, ügyfél-jóváhagyás és képjavaslatok: [docs/elesites.md](docs/elesites.md).
 
-| Útvonal         | Forrás                     | Leírás                                                       |
-| --------------- | -------------------------- | ------------------------------------------------------------ |
-| `/`             | `src/index.html`           | Alapértelmezett útvonal: a demók listája                     |
-| `/neptun-olaj/` | `src/neptun-olaj/`         | Neptun Olaj – étolaj és elszállítás vendéglátóhelyeknek      |
+## Oldalak
+
+| Útvonal                     | Forrás                                   |
+| --------------------------- | ---------------------------------------- |
+| `/`                         | `src/index.html`                         |
+| `/etelmaradek-elszallitas/` | `src/etelmaradek-elszallitas/index.html` |
+| `/adatkezeles/`             | `src/adatkezeles/index.html`             |
+| `/impresszum/`              | `src/impresszum/index.html`              |
+| (minden más)                | `src/404.html`                           |
+| `POST /api/megkereses`      | `api/megkereses.ts` → `server/inquiry-handler.ts` |
+
+Közös elemek: `src/partials/` (fejléc, lábléc, `<head>`, SVG-ikonok). Az oldalakban
+`<!-- @include fajl.html -->` hivatkozik rájuk; a Vite build bontja ki őket.
+Új oldal: mappa az `src/` alatt egy `index.html`-lel, és egy sor a `vite.config.ts` `pages` listájába.
 
 ## Indítás
 
 ```bash
-npm install
-npm run dev        # fejlesztői szerver: http://localhost:5173/neptun-olaj/
-npm run build      # statikus kimenet a dist/ mappába (relatív útvonalakkal)
-npm run preview    # a build kiszolgálása: http://localhost:4173/neptun-olaj/
+npm ci
+npm run dev        # http://localhost:5173
+npm run build      # statikus kimenet: dist/
+npm run preview    # a build kiszolgálása: http://localhost:4173
 ```
+
+A fejlesztői és az előnézeti szerver az `/api/megkereses` végpontot is kiszolgálja ugyanazzal a
+kezelővel, mint a Vercel. E-mail csak akkor megy ki, ha a `.env.local` fájlban be vannak állítva a
+lenti változók; enélkül a végpont `503 not_configured` választ ad (az űrlap ilyenkor hibát jelez,
+és a telefonszámot ajánlja).
+
+## Környezeti változók (Vercel → Project → Settings → Environment Variables)
+
+| Név              | Kötelező | Példa                                                 |
+| ---------------- | -------- | ----------------------------------------------------- |
+| `RESEND_API_KEY` | igen     | a Resend fiókban létrehozott kulcs (titkos)           |
+| `MAIL_FROM`      | igen     | `Neptun Olaj weboldal <weboldal@neptunolaj.hu>`       |
+| `MAIL_TO`        | nem      | `info@neptunolaj.hu` (ez az alapértelmezés; vesszővel több cím) |
+
+A `MAIL_FROM` domainjét a Resendben ellenőrizni kell (DNS-rekordok), különben a küldés `502 send_failed`.
 
 ## Ellenőrzés
 
 ```bash
-npm run typecheck  # TypeScript (böngészős és Node-os konfiguráció)
-npm run lint       # ESLint (a demókódban a console tiltott)
-npm run test       # Vitest: űrlapellenőrzés és előnézet logikája
-npm run test:e2e   # Playwright (Chromium): elrendezés, űrlapút, adatvédelem, axe
-npm run check      # mind a fenti, sorban
+npm run typecheck     # TypeScript (böngésző + Node)
+npm run lint          # ESLint (a böngészős kódban a console tiltott)
+npm run test          # Vitest: ellenőrzés, szerverkezelő, vercel.json, include-ok
+npm run test:e2e      # Playwright: elrendezés 320–1440 px, űrlap, adatvédelem, axe
+npm run check         # mind a fenti, sorban
+npm run golive-check  # a dist/ átnézése élesítés előtt (kitöltendő adatok, tiltott állítások)
+npm run assets        # og.png és apple-touch-icon.png újragenerálása
 ```
 
-Az e2e tesztek a buildelt kimenetet (`vite preview`) futtatják, így a CSP is érvényben van.
-A `@playwright/test` és a `playwright-core` verziója a környezetben előtelepített Chromiumhoz van rögzítve.
+## Adatvédelem és biztonság
 
-## Szerkezet és konvenciók
+- Nincs süti, mérés, külső betűtípus vagy külső szkript. A betűk a `@fontsource` csomagokból jönnek.
+- CSP: minden erőforrás csak a saját domainről; küldés csak a saját `/api/megkereses` végpontra
+  (`connect-src 'self'`); űrlap nem navigálhat el (`form-action 'none'`). Élesben a `vercel.json`
+  fejlécei adják, kiegészítve a `frame-ancestors 'none'` szabállyal.
+- Az űrlap adatai csak a kérés törzsébe kerülnek (nem a címsorba, nem a böngésző tárolóiba),
+  a visszaigazolás szövegként jeleníti meg őket. A szerver nem naplóz személyes adatot.
+- Rejtett csapdamező a robotok ellen; a szerver ugyanazokkal a szabályokkal ellenőriz, mint a böngésző.
 
-- Minden ügyféldemó saját mappát kap az `src/` alatt (`index.html`, helyi CSS, TS). A stílusok a demó mappájában maradnak.
-- Új útvonal: új mappa, és egy sor a `vite.config.ts` `pages` objektumában.
-- Betűk helyben, a `@fontsource` csomagból (csak latin és latin-ext). Távoli betű-, kép- vagy szkriptbetöltés nincs.
-- A demók `noindex` jelölést kapnak.
+## Tényállítások
 
-### Neptun Olaj demó fájljai
-
-| Fájl                                   | Szerep                                                   |
-| -------------------------------------- | -------------------------------------------------------- |
-| `src/neptun-olaj/index.html`           | Oldalszerkezet és felületi szöveg                        |
-| `src/neptun-olaj/neptun-olaj.css`      | Helyi stílusok (színek, tipográfia, töréspontok)         |
-| `src/neptun-olaj/inquiry.ts`           | Tiszta logika: szolgáltatások, ellenőrzés, előnézet sorai |
-| `src/neptun-olaj/main.ts`              | DOM-bekötés: CTA-k, csatornaváltás, hibák, fókusz        |
-| `tests/unit/neptun-olaj-inquiry.test.ts` | Egységtesztek                                          |
-| `tests/e2e/*.spec.ts`                  | Böngészős tesztek                                        |
-
-## Adatvédelem a megkeresés-előnézetben
-
-- Az adat csak az oldal memóriájában (a mezőkben) él; újratöltéskor elvész.
-- Nincs hálózati kérés, URL-módosítás, naplózás, analitika, cookie vagy böngészőtároló.
-- A buildelt oldal CSP-je: `connect-src 'none'` és `form-action 'none'`.
-- Az űrlap `method="dialog"`, `action` nélkül; a szövegmezőknek nincs `name` attribútuma, és `autocomplete="off"` (űrlapelőzmények és -visszaállítás nélkül), `spellcheck="false"` (nincs felhős helyesírás-ellenőrzés).
-- Az előnézet gombja az inicializálásig tiltott, így az előtte érkező kattintás és Enter sem küld semmit.
-- Az előnézet az értékeket `textContent`-ként jeleníti meg, és nincs benne küldőgomb.
-
-## Források és tényállítások (Neptun Olaj)
-
-A felületi szöveg és az elérhetőség forrása a jóváhagyott brief. Összevetve: https://neptunolaj.hu/ és https://neptunolaj.hu/etelmaradek-elszallitas/.
-
-- Alátámasztott: Neptun Olaj – MHB Kft.; a +36 1 269 2216 telefonszám (a három közzétett szám egyike) és az info@neptunolaj.hu cím; az öt szolgáltatás; az éttermek, pizzériák és kifőzdék mint célcsoport; a két térség (Budapest és környéke, Balaton környéke) az ételmaradék-elszállítás oldalán.
-- Szándékosan kimarad: a lejárt akció, az alapítási év és a működési múlt, a díjmentességi állítás, a termékeredetre és -megfelelőségre vonatkozó állítások, az újrahasznosítási útvonalak, a partnerekre utalás, valamint minden ár, határidő, kapacitás és pontos lefedettség.
+Az oldal csak az ügyfél jelenlegi oldaláról átvett, nem vitatott állításokat használja, óvatos
+megfogalmazásban. Kimaradt: a lejárt akció, az alapítási év / tapasztalat évszáma, díjmentesség,
+árak, válaszidők, kapacitás, „100% magyar”, engedélyek, partnerek, referenciák, közös fuvar. A két
+térség (Budapest és környéke, Balaton térsége) csak az ételmaradéknál szerepel. A jóváhagyandó
+állítások listája: [docs/elesites.md](docs/elesites.md#ügyfél-jóváhagyás).
