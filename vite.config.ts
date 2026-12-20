@@ -14,7 +14,10 @@ const outDir = resolve(rootDir, 'dist');
 /** Útvonalak → belépő HTML. Új oldal: mappa az `src/` alatt egy index.html-lel, és egy sor ide. */
 export const pages = {
   index: resolve(srcDir, 'index.html'),
+  'etolaj-ertekesites': resolve(srcDir, 'etolaj-ertekesites/index.html'),
+  'hasznalt-etolaj-elszallitas': resolve(srcDir, 'hasznalt-etolaj-elszallitas/index.html'),
   'etelmaradek-elszallitas': resolve(srcDir, 'etelmaradek-elszallitas/index.html'),
+  'zsirfogo-tisztitas': resolve(srcDir, 'zsirfogo-tisztitas/index.html'),
   adatkezeles: resolve(srcDir, 'adatkezeles/index.html'),
   impresszum: resolve(srcDir, 'impresszum/index.html'),
   '404': resolve(srcDir, '404.html'),

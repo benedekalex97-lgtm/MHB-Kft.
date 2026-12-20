@@ -4,6 +4,8 @@ import {
   buildInquiryEmail,
   buildSummaryRows,
   coerceInquiry,
+  pillarKeyOf,
+  selectedServices,
   validateField,
   validateInquiry,
   validatePhone,
@@ -11,7 +13,7 @@ import {
 } from '../../src/shared/inquiry';
 
 const valid: InquiryValues = {
-  service: 'Használt sütőolaj elszállítása',
+  services: ['Használt sütőolaj elszállítása'],
   settlement: '  Siófok ',
   name: 'Kiss  Anna',
   business: '',
@@ -28,8 +30,8 @@ describe('validateInquiry', () => {
   });
 
   it('a hibákat az űrlap sorrendjében adja vissza', () => {
-    const errors = validateInquiry({ ...valid, service: '', name: ' ', channel: '', consent: false });
-    expect(errors.map((error) => error.field)).toEqual(['service', 'name', 'channel', 'consent']);
+    const errors = validateInquiry({ ...valid, services: [], name: ' ', channel: '', consent: false });
+    expect(errors.map((error) => error.field)).toEqual(['services', 'name', 'channel', 'consent']);
   });
 
   it('csak a választott csatorna elérhetőségét ellenőrzi', () => {
@@ -40,8 +42,20 @@ describe('validateInquiry', () => {
     expect(validateField('email', { ...valid, channel: 'email', email: 'anna@pelda.hu' })).toBeNull();
   });
 
-  it('ismeretlen szolgáltatást nem fogad el', () => {
-    expect(validateField('service', { ...valid, service: 'Ingyenes olaj' })).toBe(MESSAGES.serviceMissing);
+  it('legalább egy ismert szolgáltatást vár, ismeretlent nem fogad el', () => {
+    expect(validateField('services', { ...valid, services: [] })).toBe(MESSAGES.servicesMissing);
+    expect(validateField('services', { ...valid, services: ['Ingyenes olaj'] })).toBe(MESSAGES.servicesMissing);
+    expect(validateField('services', { ...valid, services: ['Zsírfogótisztítás', 'Ingyenes olaj'] })).toBe(
+      MESSAGES.servicesMissing,
+    );
+  });
+
+  it('a szolgáltatásokat a lista sorrendjében, ismétlés nélkül adja vissza', () => {
+    expect(selectedServices(['Zsírfogótisztítás', 'Étolaj-beszerzés', 'Zsírfogótisztítás'])).toEqual([
+      'Étolaj-beszerzés',
+      'Zsírfogótisztítás',
+    ]);
+    expect(pillarKeyOf('Ételmaradék-elszállítás')).toBe('etelmaradek');
   });
 
   it('ellenőrzi a hosszkorlátokat', () => {
@@ -89,6 +103,12 @@ describe('összegzés és e-mail', () => {
     expect(email.text).not.toContain('999');
   });
 
+  it('több szolgáltatás a tárgyban és az összegzésben is felsorolva', () => {
+    const email = buildInquiryEmail({ ...valid, services: ['Zsírfogótisztítás', 'Étolaj-beszerzés'] });
+    expect(email.subject).toBe('Új megkeresés: Étolaj-beszerzés, Zsírfogótisztítás – Siófok');
+    expect(email.text).toContain('Szolgáltatás: Étolaj-beszerzés, Zsírfogótisztítás');
+  });
+
   it('telefonos válasznál nincs válaszcím', () => {
     expect(buildInquiryEmail(valid).replyTo).toBeNull();
   });
@@ -96,10 +116,15 @@ describe('összegzés és e-mail', () => {
 
 describe('coerceInquiry', () => {
   it('csak szöveget és szó szerinti true hozzájárulást fogad el', () => {
-    const values = coerceInquiry({ service: 5, name: 'Anna', consent: 'true', extra: '<b>' });
-    expect(values).toMatchObject({ service: '', name: 'Anna', consent: false });
+    const values = coerceInquiry({ services: ['Zsírfogótisztítás', 5], name: 'Anna', consent: 'true', extra: '<b>' });
+    expect(values).toMatchObject({ services: ['Zsírfogótisztítás'], name: 'Anna', consent: false });
     expect(values).not.toHaveProperty('extra');
     expect(coerceInquiry(null).consent).toBe(false);
     expect(coerceInquiry({ consent: true }).consent).toBe(true);
+  });
+
+  it('a korábbi, egyetlen szolgáltatást küldő formát is érti', () => {
+    expect(coerceInquiry({ service: 'Étolaj-beszerzés' }).services).toEqual(['Étolaj-beszerzés']);
+    expect(coerceInquiry({ services: 'Étolaj-beszerzés' }).services).toEqual([]);
   });
 });

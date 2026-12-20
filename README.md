@@ -8,17 +8,25 @@ statikus buildként, egyetlen szerverfüggvénnyel (megkeresés küldése e-mail
 
 ## Oldalak
 
-| Útvonal                     | Forrás                                   |
-| --------------------------- | ---------------------------------------- |
-| `/`                         | `src/index.html`                         |
-| `/etelmaradek-elszallitas/` | `src/etelmaradek-elszallitas/index.html` |
-| `/adatkezeles/`             | `src/adatkezeles/index.html`             |
-| `/impresszum/`              | `src/impresszum/index.html`              |
-| (minden más)                | `src/404.html`                           |
-| `POST /api/megkereses`      | `api/megkereses.ts` → `server/inquiry-handler.ts` |
+| Útvonal                         | Forrás                                       | Mi ez                         |
+| ------------------------------- | -------------------------------------------- | ----------------------------- |
+| `/`                             | `src/index.html`                             | Főoldal: a három üzletág      |
+| `/etolaj-ertekesites/`          | `src/etolaj-ertekesites/index.html`          | 1. üzletág: étolaj            |
+| `/hasznalt-etolaj-elszallitas/` | `src/hasznalt-etolaj-elszallitas/index.html` | 2. üzletág: használt sütőolaj |
+| `/etelmaradek-elszallitas/`     | `src/etelmaradek-elszallitas/index.html`     | 3. üzletág: ételmaradék       |
+| `/zsirfogo-tisztitas/`          | `src/zsirfogo-tisztitas/index.html`          | Kiegészítő: zsírfogó          |
+| `/adatkezeles/`                 | `src/adatkezeles/index.html`                 | Adatkezelési tájékoztató      |
+| `/impresszum/`                  | `src/impresszum/index.html`                  | Impresszum                    |
+| (minden más)                    | `src/404.html`                               |                               |
+| `POST /api/megkereses`          | `api/megkereses.ts` → `server/inquiry-handler.ts` |                          |
 
-Közös elemek: `src/partials/` (fejléc, lábléc, `<head>`, SVG-ikonok). Az oldalakban
-`<!-- @include fajl.html -->` hivatkozik rájuk; a Vite build bontja ki őket.
+A régi `/napraforgo-olaj-ertekesites/` és `/palma-olaj-ertekesites/` címek 301-gyel az
+`/etolaj-ertekesites/` oldalra mutatnak (`vercel.json`).
+
+Közös elemek: `src/partials/` (fejléc, lábléc, `<head>`, megkeresés-űrlap, szolgáltatáskártyák,
+SVG-ikonok). Az oldalakban `<!-- @include fajl.html -->` hivatkozik rájuk; a Vite build bontja ki őket.
+Minden szolgáltatásoldalon ott az űrlap; a `<body data-pillar="…">` jelöli be előre az oldal
+szolgáltatását (`etolaj`, `hasznalt-olaj`, `etelmaradek`, `zsirfogo`).
 Új oldal: mappa az `src/` alatt egy `index.html`-lel, és egy sor a `vite.config.ts` `pages` listájába.
 
 ## Indítás
@@ -60,6 +68,8 @@ npm run assets        # og.png és apple-touch-icon.png újragenerálása
 ## Adatvédelem és biztonság
 
 - Nincs süti, mérés, külső betűtípus vagy külső szkript. A betűk a `@fontsource` csomagokból jönnek.
+- Névtelen mérési események kerülnek a `window.dataLayer` tömbbe (megkeresés, hívás, e-mail,
+  CTA), de ezek a böngészőből sehová nem jutnak el, amíg nincs címkekezelő. Bekötése: `docs/meres.md`.
 - CSP: minden erőforrás csak a saját domainről; küldés csak a saját `/api/megkereses` végpontra
   (`connect-src 'self'`); űrlap nem navigálhat el (`form-action 'none'`). Élesben a `vercel.json`
   fejlécei adják, kiegészítve a `frame-ancestors 'none'` szabállyal.

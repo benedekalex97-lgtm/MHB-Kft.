@@ -1,0 +1,137 @@
+<section class="section contact" id="kapcsolat" aria-labelledby="egyeztetes-cim">
+        <span class="anchor" id="egyeztetes"></span>
+        <div class="wrap contact__grid">
+          <div class="contact__intro">
+            <h2 id="egyeztetes-cim" tabindex="-1">Kérjen egyeztetést</h2>
+            <p class="contact__lead">
+              Néhány adat elég. A részleteket a választott módon, telefonon vagy e-mailben
+              egyeztetjük.
+            </p>
+            <div class="direct">
+              <p class="direct__label">Inkább beszélne?</p>
+              <a class="direct__phone" href="tel:+3612692216" data-call-link="contact">
+                <!-- @include icons/phone.svg -->
+                +36 1 269 2216
+              </a>
+              <a class="direct__mail" href="mailto:info@neptunolaj.hu" data-mail-link="contact">info@neptunolaj.hu</a>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div id="inquiry-edit">
+              <form class="inquiry-form" id="inquiry-form" method="dialog" novalidate autocomplete="off">
+                <p class="form-note">A csillaggal jelölt mezők kitöltése kötelező.</p>
+
+                <fieldset class="field field--choice" data-field="services">
+                  <legend class="field__label">
+                    Miben segíthetünk? <span class="req" aria-hidden="true">*</span>
+                    <span class="field__legend-hint">Többet is bejelölhet.</span>
+                  </legend>
+                  <div class="choices">
+                    <label class="choice" for="szolgaltatas-etolaj">
+                      <input class="choice__input" id="szolgaltatas-etolaj" type="checkbox" name="szolgaltatas" value="Étolaj-beszerzés" />
+                      <span>Friss étolaj</span>
+                    </label>
+                    <label class="choice" for="szolgaltatas-hasznalt-olaj">
+                      <input class="choice__input" id="szolgaltatas-hasznalt-olaj" type="checkbox" name="szolgaltatas" value="Használt sütőolaj elszállítása" />
+                      <span>Használt sütőolaj</span>
+                    </label>
+                    <label class="choice" for="szolgaltatas-etelmaradek">
+                      <input class="choice__input" id="szolgaltatas-etelmaradek" type="checkbox" name="szolgaltatas" value="Ételmaradék-elszállítás" />
+                      <span>Ételmaradék</span>
+                    </label>
+                    <label class="choice" for="szolgaltatas-zsirfogo">
+                      <input class="choice__input" id="szolgaltatas-zsirfogo" type="checkbox" name="szolgaltatas" value="Zsírfogótisztítás" />
+                      <span>Zsírfogótisztítás</span>
+                    </label>
+                  </div>
+                  <p class="field__error" id="szolgaltatas-hiba" hidden></p>
+                </fieldset>
+
+                <div class="field-row">
+                  <div class="field" data-field="settlement">
+                    <label class="field__label" for="telepules">Település <span class="req" aria-hidden="true">*</span></label>
+                    <input class="field__control" id="telepules" type="text" required maxlength="100" autocomplete="address-level2" autocapitalize="words" spellcheck="false" />
+                    <p class="field__error" id="telepules-hiba" hidden></p>
+                  </div>
+                  <div class="field" data-field="name">
+                    <label class="field__label" for="nev">Név <span class="req" aria-hidden="true">*</span></label>
+                    <input class="field__control" id="nev" type="text" required maxlength="100" autocomplete="name" autocapitalize="words" spellcheck="false" />
+                    <p class="field__error" id="nev-hiba" hidden></p>
+                  </div>
+                </div>
+
+                <div class="field" data-field="business">
+                  <label class="field__label" for="vendeglatohely">Vendéglátóhely neve <span class="optional">(nem kötelező)</span></label>
+                  <input class="field__control" id="vendeglatohely" type="text" maxlength="120" autocomplete="organization" spellcheck="false" />
+                  <p class="field__error" id="vendeglatohely-hiba" hidden></p>
+                </div>
+
+                <fieldset class="field field--choice" data-field="channel">
+                  <legend class="field__label">Hogyan kér választ? <span class="req" aria-hidden="true">*</span></legend>
+                  <div class="choices">
+                    <label class="choice" for="valaszmod-telefon">
+                      <input class="choice__input" id="valaszmod-telefon" type="radio" name="valaszmod" value="phone" required />
+                      <span>Visszahívást kérek</span>
+                    </label>
+                    <label class="choice" for="valaszmod-email">
+                      <input class="choice__input" id="valaszmod-email" type="radio" name="valaszmod" value="email" required />
+                      <span>E-mailben kérek választ</span>
+                    </label>
+                  </div>
+                  <p class="field__error" id="valaszmod-hiba" hidden></p>
+                </fieldset>
+
+                <div class="field" data-field="phone" id="telefon-mezo" hidden>
+                  <label class="field__label" for="telefon">Telefonszám <span class="req" aria-hidden="true">*</span></label>
+                  <p class="field__hint" id="telefon-sugo">Például: +36 30 123 4567</p>
+                  <input class="field__control" id="telefon" type="tel" inputmode="tel" required maxlength="30" autocomplete="tel" spellcheck="false" aria-describedby="telefon-sugo" />
+                  <p class="field__error" id="telefon-hiba" hidden></p>
+                </div>
+
+                <div class="field" data-field="email" id="email-mezo" hidden>
+                  <label class="field__label" for="email">E-mail-cím <span class="req" aria-hidden="true">*</span></label>
+                  <input class="field__control" id="email" type="email" inputmode="email" required maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false" />
+                  <p class="field__error" id="email-hiba" hidden></p>
+                </div>
+
+                <div class="field" data-field="note">
+                  <label class="field__label" for="megjegyzes">Megjegyzés <span class="optional">(nem kötelező)</span></label>
+                  <p class="field__hint" id="megjegyzes-sugo">Például: milyen olajat használ, vagy mekkora mennyiséggel számol.</p>
+                  <textarea class="field__control field__control--area" id="megjegyzes" rows="4" maxlength="1000" spellcheck="false" aria-describedby="megjegyzes-sugo"></textarea>
+                  <p class="field__error" id="megjegyzes-hiba" hidden></p>
+                </div>
+
+                <div class="field field--consent" data-field="consent">
+                  <label class="consent" for="adatkezeles">
+                    <input class="consent__input" id="adatkezeles" type="checkbox" required />
+                    <span>Elolvastam az <a href="/adatkezeles/">adatkezelési tájékoztatót</a>. <span class="req" aria-hidden="true">*</span></span>
+                  </label>
+                  <p class="field__error" id="adatkezeles-hiba" hidden></p>
+                </div>
+
+                <div class="trap" aria-hidden="true">
+                  <label for="weboldal">Weboldal (ezt a mezőt hagyja üresen)</label>
+                  <input id="weboldal" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <div class="form-alert" id="form-alert" role="alert" hidden></div>
+
+                <button class="btn btn--primary btn--submit" id="submit-button" type="submit" disabled>
+                  <span class="btn__label">Megkeresés elküldése</span>
+                </button>
+              </form>
+              <noscript>
+                <p class="form-note">Az űrlap küldéséhez engedélyezze a JavaScriptet, vagy hívjon minket: +36 1 269 2216.</p>
+              </noscript>
+            </div>
+
+            <div class="sent" id="inquiry-sent" hidden>
+              <h3 class="sent__title" id="sent-cim" tabindex="-1">Megkaptuk a megkeresését</h3>
+              <p>A megadott elérhetőségen keressük. Ha addig kérdése van, hívjon minket: <a href="tel:+3612692216">+36 1 269 2216</a>.</p>
+              <dl class="summary" id="sent-summary"></dl>
+              <button class="btn btn--quiet" id="new-inquiry" type="button">Új megkeresés</button>
+            </div>
+          </div>
+        </div>
+      </section>

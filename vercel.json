@@ -10,42 +10,22 @@
   "redirects": [
     {
       "source": "/napraforgo-olaj-ertekesites",
-      "destination": "/#napraforgoolaj",
+      "destination": "/etolaj-ertekesites/",
       "permanent": true
     },
     {
       "source": "/napraforgo-olaj-ertekesites/",
-      "destination": "/#napraforgoolaj",
+      "destination": "/etolaj-ertekesites/",
       "permanent": true
     },
     {
       "source": "/palma-olaj-ertekesites",
-      "destination": "/#palmaolaj",
+      "destination": "/etolaj-ertekesites/",
       "permanent": true
     },
     {
       "source": "/palma-olaj-ertekesites/",
-      "destination": "/#palmaolaj",
-      "permanent": true
-    },
-    {
-      "source": "/hasznalt-etolaj-elszallitas",
-      "destination": "/#hasznalt-sutoolaj",
-      "permanent": true
-    },
-    {
-      "source": "/hasznalt-etolaj-elszallitas/",
-      "destination": "/#hasznalt-sutoolaj",
-      "permanent": true
-    },
-    {
-      "source": "/zsirfogo-tisztitas",
-      "destination": "/#zsirfogo",
-      "permanent": true
-    },
-    {
-      "source": "/zsirfogo-tisztitas/",
-      "destination": "/#zsirfogo",
+      "destination": "/etolaj-ertekesites/",
       "permanent": true
     },
     {

@@ -15,20 +15,36 @@ describe('vercel.json', () => {
     expect(csp).toBe(`${contentSecurityPolicy}; frame-ancestors 'none'`);
   });
 
-  it('a régi oldal címei tartósan átirányítanak', () => {
+  it('a régi napraforgó- és pálmaolaj-cím tartósan az étolajoldalra irányít', () => {
     const map = Object.fromEntries(vercel.redirects.map((rule) => [rule.source, rule.destination]));
-    expect(map['/napraforgo-olaj-ertekesites/']).toBe('/#napraforgoolaj');
-    expect(map['/palma-olaj-ertekesites/']).toBe('/#palmaolaj');
-    expect(map['/hasznalt-etolaj-elszallitas/']).toBe('/#hasznalt-sutoolaj');
-    expect(map['/zsirfogo-tisztitas/']).toBe('/#zsirfogo');
+    for (const old of ['/napraforgo-olaj-ertekesites', '/palma-olaj-ertekesites']) {
+      expect(map[old]).toBe('/etolaj-ertekesites/');
+      expect(map[`${old}/`]).toBe('/etolaj-ertekesites/');
+    }
     expect(vercel.redirects.every((rule) => rule.permanent)).toBe(true);
   });
 
-  it('az átirányítások célhorgonyai léteznek a főoldalon', () => {
-    const home = readFileSync(pages.index, 'utf8');
+  it('a régi oldal többi szolgáltatás-címe valódi oldal, nem átirányítás', () => {
+    const sources = vercel.redirects.map((rule) => rule.source.replace(/\/$/, ''));
+    for (const path of ['hasznalt-etolaj-elszallitas', 'etelmaradek-elszallitas', 'zsirfogo-tisztitas']) {
+      expect(sources).not.toContain(`/${path}`);
+      expect(pages).toHaveProperty(path);
+    }
+  });
+
+  it('minden átirányítás létező oldalra mutat', () => {
     for (const rule of vercel.redirects) {
-      const hash = rule.destination.split('#')[1];
-      if (hash) expect(home).toContain(`id="${hash}"`);
+      const target = rule.destination.split('#')[0]!.replace(/^\/|\/$/g, '');
+      expect(target === '' || target in pages).toBe(true);
+    }
+  });
+
+  it('a sitemap minden nyilvános oldalt tartalmaz', () => {
+    const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
+    for (const key of Object.keys(pages)) {
+      if (key === '404') continue;
+      const path = key === 'index' ? '' : `${key}/`;
+      expect(sitemap).toContain(`<loc>https://neptunolaj.hu/${path}</loc>`);
     }
   });
 });

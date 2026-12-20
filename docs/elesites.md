@@ -6,7 +6,11 @@
 - Minden push előnézeti telepítést indít; a production a Vercelben beállított éles ágból épül.
 - Az előnézeti címek Vercel-bejelentkezéshez kötöttek. Saját domainen ez a védelem nem érvényes.
 - Környezeti változó még nincs beállítva, ezért az űrlap küldése most `503`-at ad: a látogató
-  hibaüzenetet és a telefonszámot látja.
+  hibaüzenetet és a telefonszámot látja. A Resend a feladó domainjét DNS-rekordokkal ellenőrzi,
+  ezért az e-mail-küldés a neptunolaj.hu bekötésével együtt indul.
+- Szerkezet: főoldal és négy szolgáltatásoldal a három üzletágra (étolaj, használt sütőolaj,
+  ételmaradék) és a zsírfogótisztításra, mindegyiken űrlappal. Részletek: `docs/audit-2026-12.md`.
+- Mérés: csak előkészítve (névtelen `dataLayer`-események), címke és süti nincs. Bekötés: `docs/meres.md`.
 
 ## A megbeszélés előtt (kb. 30 perc)
 

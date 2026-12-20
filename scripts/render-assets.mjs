@@ -45,7 +45,7 @@ const og = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><style>
   <div class="wrap">
     <div>
       <div class="brand">${favicon}<span>Neptun Olaj</span></div>
-      <h1><span>Hozzuk a <span class="fresh-mark">friss olajat</span>.</span><span class="used">Visszük a <span class="used-mark">használtat</span>.</span></h1>
+      <h1><span>Hozzuk a <span class="fresh-mark">friss olajat</span>.</span><span class="used">Visszük, <span class="used-mark">ami marad</span>.</span></h1>
     </div>
     <div class="shelf">${oils.map((c) => `<span class="vial" style="--c:${c}"></span>`).join('')}</div>
   </div>

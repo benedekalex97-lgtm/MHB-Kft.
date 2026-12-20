@@ -5,15 +5,56 @@
  */
 import {
   FIELD_ORDER,
-  FOOD_WASTE_SERVICE,
+  PILLAR_SERVICES,
   buildSummaryRows,
+  isPillarKey,
+  pillarKeyOf,
+  selectedServices,
   validateField,
   type FieldError,
   type FieldKey,
   type InquiryValues,
+  type PillarKey,
 } from '../shared/inquiry';
 
 document.documentElement.classList.add('js');
+
+/* --- Mérési események -------------------------------------------------------------- */
+
+/**
+ * Névtelen események a `window.dataLayer` tömbbe (Google Tag Manager formátum).
+ * Magától nem küld sehová semmit: csak akkor jut el bárhová, ha később egy
+ * címkekezelő – hozzájárulás után – betöltődik. Személyes adat sosem kerül bele.
+ * Az események leírása: docs/meres.md.
+ */
+type DataLayerWindow = Window & { dataLayer?: Record<string, unknown>[] };
+
+function track(event: string, params: Record<string, string> = {}): void {
+  const target = window as DataLayerWindow;
+  target.dataLayer = target.dataLayer ?? [];
+  target.dataLayer.push({ event, page_path: window.location.pathname, ...params });
+}
+
+function initContactTracking(): void {
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="tel:"], a[href^="mailto:"]');
+    if (!link) return;
+    const location = link.dataset.callLink ?? link.dataset.mailLink ?? 'egyeb';
+    track(link.protocol === 'tel:' ? 'call_click' : 'email_click', { link_location: location });
+  });
+}
+
+/* --- Navigáció -------------------------------------------------------------------- */
+
+/** Az aktuális oldal menüpontja megjelölve; a Kapcsolat az oldalon lévő űrlapra visz, ha van. */
+function initNav(): void {
+  const hasContact = document.getElementById('kapcsolat') !== null;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.site-nav a, .site-footer nav a')) {
+    const url = new URL(link.href, window.location.href);
+    if (url.hash === '' && url.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
+    if (url.hash === '#kapcsolat' && hasContact) link.setAttribute('href', '#kapcsolat');
+  }
+}
 
 /* --- Mobilmenü ------------------------------------------------------------------ */
 
@@ -58,7 +99,7 @@ const ENDPOINT = '/api/megkereses';
 const REQUEST_TIMEOUT_MS = 15000;
 
 const FIELD_IDS: Record<FieldKey, string> = {
-  service: 'szolgaltatas',
+  services: 'szolgaltatas',
   settlement: 'telepules',
   name: 'nev',
   business: 'vendeglatohely',
@@ -87,7 +128,9 @@ function initInquiry(): void {
   const sectionTitle = byId<HTMLHeadingElement>('egyeztetes-cim');
   const alertBox = byId<HTMLDivElement>('form-alert');
   const submit = byId<HTMLButtonElement>('submit-button');
-  const service = byId<HTMLSelectElement>('szolgaltatas');
+  const serviceBoxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="szolgaltatas"]'));
+  const serviceBox = (pillar: PillarKey): HTMLInputElement | undefined =>
+    serviceBoxes.find((box) => box.value === PILLAR_SERVICES[pillar]);
   const settlement = byId<HTMLInputElement>('telepules');
   const name = byId<HTMLInputElement>('nev');
   const business = byId<HTMLInputElement>('vendeglatohely');
@@ -106,7 +149,11 @@ function initInquiry(): void {
   let busy = false;
 
   const controlsOf = (field: FieldKey): HTMLElement[] =>
-    field === 'channel' ? [channelPhone, channelEmail] : [byId(FIELD_IDS[field])];
+    field === 'channel'
+      ? [channelPhone, channelEmail]
+      : field === 'services'
+        ? serviceBoxes
+        : [byId(FIELD_IDS[field])];
 
   const errorOf = (field: FieldKey): HTMLElement => byId(`${FIELD_IDS[field]}-hiba`);
 
@@ -114,7 +161,7 @@ function initInquiry(): void {
     form.querySelector<HTMLElement>(`[data-field="${field}"]`);
 
   const readValues = (): InquiryValues => ({
-    service: service.value,
+    services: serviceBoxes.filter((box) => box.checked).map((box) => box.value),
     settlement: settlement.value,
     name: name.value,
     business: business.value,
@@ -264,6 +311,10 @@ function initInquiry(): void {
 
       if (response.ok) {
         showSent(values);
+        track('lead_submit', {
+          lead_services: selectedServices(values.services).map(pillarKeyOf).join(','),
+          lead_channel: values.channel,
+        });
         return;
       }
 
@@ -317,18 +368,23 @@ function initInquiry(): void {
     summary.replaceChildren();
     sentView.hidden = true;
     editView.hidden = false;
-    service.focus();
+    serviceBoxes[0]?.focus();
   });
 
-  /** CTA-k: az általános megtartja a beírt adatokat, az ételmaradékos előválaszt. */
-  const goToForm = (preselectFoodWaste: boolean): void => {
-    if (preselectFoodWaste && !sentView.hidden) newInquiry.click();
-    if (preselectFoodWaste) {
-      service.value = FOOD_WASTE_SERVICE;
-      revalidate('service');
+  /**
+   * CTA-k: az általános megtartja a beírt adatokat; a szolgáltatáshoz kötött be is jelöli
+   * a szolgáltatást (a többi jelölést megtartja), elküldött megkeresés után újat kezd.
+   */
+  const goToForm = (pillar: PillarKey | null): void => {
+    const box = pillar ? serviceBox(pillar) : undefined;
+    if (box && !sentView.hidden) newInquiry.click();
+    if (box && !box.checked) {
+      box.checked = true;
+      revalidate('services');
     }
+    track('cta_click', { cta: pillar ?? 'altalanos' });
     sectionTitle.scrollIntoView({ block: 'start' });
-    (editView.hidden ? sentTitle : service).focus({ preventScroll: true });
+    (editView.hidden ? sentTitle : (box ?? serviceBoxes[0]))?.focus({ preventScroll: true });
   };
 
   document.addEventListener('click', (event) => {
@@ -336,11 +392,17 @@ function initInquiry(): void {
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-cta]');
     if (!link) return;
     event.preventDefault();
-    goToForm(link.dataset.cta === 'food-waste');
+    goToForm(isPillarKey(link.dataset.cta) ? link.dataset.cta : null);
   });
 
-  if (window.location.hash === '#egyeztetes-etelmaradek') {
-    service.value = FOOD_WASTE_SERVICE;
+  // Szolgáltatásoldalon az oldal szolgáltatása eleve be van jelölve (az „Új megkeresés” is megtartja).
+  const pagePillar = document.body.dataset.pillar;
+  if (isPillarKey(pagePillar)) {
+    const box = serviceBox(pagePillar);
+    if (box) {
+      box.defaultChecked = true;
+      box.checked = true;
+    }
   }
 
   syncChannel();
@@ -348,4 +410,6 @@ function initInquiry(): void {
 }
 
 initMenu();
+initNav();
+initContactTracking();
 initInquiry();

@@ -15,8 +15,39 @@
       content="Ételmaradék és ételhulladék elszállítása Budapesten és környékén, valamint a Balaton térségében."
     />
     <!-- @include head-common.html -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Service",
+            "name": "Ételmaradék-elszállítás vendéglátóhelyeknek",
+            "serviceType": "Ételmaradék és ételhulladék elszállítása",
+            "url": "https://neptunolaj.hu/etelmaradek-elszallitas/",
+            "areaServed": [
+              { "@type": "Place", "name": "Budapest és környéke" },
+              { "@type": "Place", "name": "Balaton térsége" }
+            ],
+            "provider": {
+              "@type": "Organization",
+              "name": "Neptun Olaj",
+              "legalName": "MHB Kft.",
+              "url": "https://neptunolaj.hu/",
+              "telephone": "+36 1 269 2216"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Főoldal", "item": "https://neptunolaj.hu/" },
+              { "@type": "ListItem", "position": 2, "name": "Ételmaradék-elszállítás", "item": "https://neptunolaj.hu/etelmaradek-elszallitas/" }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
-  <body>
+  <body data-pillar="etelmaradek">
     <!-- @include header.html -->
 
     <main id="tartalom" tabindex="-1">
@@ -29,6 +60,7 @@
                 <li><span aria-current="page">Ételmaradék-elszállítás</span></li>
               </ol>
             </nav>
+            <span class="tag tag--food">Elszállítás</span>
             <h1 class="page-title" id="oldal-cim">Ételmaradék-elszállítás vendéglátóhelyeknek</h1>
             <p class="page-lead">
               Elszállítjuk a konyhán keletkező ételmaradékot és ételhulladékot éttermekből,
@@ -39,7 +71,7 @@
               <li>Balaton térsége</li>
             </ul>
             <div class="hero__actions">
-              <a class="btn btn--primary" href="/#egyeztetes-etelmaradek"
+              <a class="btn btn--primary" href="#egyeztetes" data-cta="etelmaradek"
                 >Egyeztetést kérek<span class="visually-hidden"> ételmaradék-elszállításról</span></a
               >
               <a class="btn btn--quiet" href="tel:+3612692216" data-call-link="etelmaradek">
@@ -55,7 +87,7 @@
       </section>
 
       <section class="section" aria-labelledby="terseg-cim">
-        <div class="wrap split">
+        <div class="wrap">
           <div class="prose">
             <h2 id="terseg-cim">Hol vállaljuk</h2>
             <p>
@@ -72,28 +104,15 @@
               csatornába kerül, hanem energia lesz belőle.
             </p>
           </div>
-          <aside class="note-card" aria-labelledby="hasznalt-olaj-cim">
-            <h2 id="hasznalt-olaj-cim">A használt sütőolajat is elvisszük</h2>
-            <p>
-              Ha a konyhán használt étolaj és sütőzsiradék is gyűlik, azt is egyeztetheti velünk,
-              ahogy a zsírfogó tisztítását is.
-            </p>
-            <a class="link-arrow" href="/#elszallitas">
-              Elszállítás és zsírfogótisztítás
-              <!-- @include icons/arrow.svg -->
-            </a>
-          </aside>
         </div>
       </section>
 
       <section class="section" aria-labelledby="tisztazzuk-cim">
         <div class="wrap">
-          <div class="section-head">
+          <header class="section-head">
             <h2 id="tisztazzuk-cim">Mit tisztázunk az első egyeztetésen</h2>
-            <p class="section-head__lead">
-              Ezek alapján derül ki, hogyan tudjuk kiszolgálni a konyháját.
-            </p>
-          </div>
+            <p class="section-head__lead">Ezek alapján derül ki, hogyan tudjuk kiszolgálni a konyháját.</p>
+          </header>
           <ul class="checklist">
             <li>Milyen ételmaradékról van szó</li>
             <li>Milyen edényzet szükséges</li>
@@ -104,25 +123,21 @@
         </div>
       </section>
 
-      <section class="section" aria-labelledby="cta-cim">
+      <section class="section" aria-labelledby="tobbi-cim">
         <div class="wrap">
-          <div class="cta-band">
-            <div>
-              <h2 id="cta-cim">Egyeztessünk az ételmaradékról</h2>
-              <p>Írja meg, hol működik a konyhája, és visszakeressük.</p>
-            </div>
-            <div class="cta-band__actions">
-              <a class="btn btn--primary" href="/#egyeztetes-etelmaradek"
-                >Egyeztetést kérek<span class="visually-hidden"> ételmaradék-elszállításról</span></a
-              >
-              <a class="btn btn--quiet" href="tel:+3612692216" data-call-link="etelmaradek-cta">
-                <!-- @include icons/phone.svg -->
-                +36 1 269 2216
-              </a>
-            </div>
+          <header class="section-head">
+            <h2 id="tobbi-cim">A konyha többi része</h2>
+            <p class="section-head__lead">Ugyanabban a megkeresésben ezeket is kérheti.</p>
+          </header>
+          <div class="pillars">
+            <!-- @include cards/etolaj.html -->
+            <!-- @include cards/hasznalt-olaj.html -->
+            <!-- @include cards/zsirfogo.html -->
           </div>
         </div>
       </section>
+
+      <!-- @include inquiry.html -->
     </main>
 
     <!-- @include footer.html -->

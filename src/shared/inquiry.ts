@@ -13,7 +13,29 @@ export const SERVICES = [
 
 export type Service = (typeof SERVICES)[number];
 
-export const FOOD_WASTE_SERVICE: Service = 'Ételmaradék-elszállítás';
+/**
+ * Üzletágak és kiegészítő szolgáltatás: az oldalak (`<body data-pillar>`), a CTA-k
+ * (`data-cta`) és a mérési események ezekkel a rövid kulcsokkal hivatkoznak a szolgáltatásra.
+ */
+export const PILLAR_SERVICES = {
+  etolaj: 'Étolaj-beszerzés',
+  'hasznalt-olaj': 'Használt sütőolaj elszállítása',
+  etelmaradek: 'Ételmaradék-elszállítás',
+  zsirfogo: 'Zsírfogótisztítás',
+} as const satisfies Record<string, Service>;
+
+export type PillarKey = keyof typeof PILLAR_SERVICES;
+
+export function isPillarKey(value: string | undefined): value is PillarKey {
+  return value !== undefined && Object.hasOwn(PILLAR_SERVICES, value);
+}
+
+/** Szolgáltatás → rövid kulcs (a mérési eseményekhez). */
+export function pillarKeyOf(service: Service): PillarKey {
+  const entry = Object.entries(PILLAR_SERVICES).find(([, value]) => value === service);
+  if (!entry) throw new Error(`Ismeretlen szolgáltatás: ${service}`);
+  return entry[0] as PillarKey;
+}
 
 export const CHANNEL_LABELS = {
   phone: 'Visszahívást kérek',
@@ -23,7 +45,8 @@ export const CHANNEL_LABELS = {
 export type Channel = keyof typeof CHANNEL_LABELS;
 
 export interface InquiryValues {
-  service: string;
+  /** A bejelölt szolgáltatások (legalább egy). */
+  services: string[];
   settlement: string;
   name: string;
   business: string;
@@ -38,7 +61,7 @@ export type FieldKey = keyof InquiryValues;
 
 /** A mezők sorrendje az űrlapon – az első hibás mező kapja a fókuszt. */
 export const FIELD_ORDER: readonly FieldKey[] = [
-  'service',
+  'services',
   'settlement',
   'name',
   'business',
@@ -71,7 +94,7 @@ export interface SummaryRow {
 export type EmailFormatCheck = (value: string) => boolean;
 
 export const MESSAGES = {
-  serviceMissing: 'Válasszon szolgáltatást.',
+  servicesMissing: 'Jelölje be, miben segíthetünk.',
   settlementMissing: 'Adja meg a település nevét.',
   settlementTooLong: `A település neve legfeljebb ${LIMITS.settlement} karakter lehet.`,
   nameMissing: 'Adja meg a nevét.',
@@ -109,6 +132,15 @@ export function isService(value: string): value is Service {
 
 export function isChannel(value: string): value is Channel {
   return Object.hasOwn(CHANNEL_LABELS, value);
+}
+
+/**
+ * Az érvényes, bejelölt szolgáltatások a lista szerinti sorrendben, ismétlés nélkül.
+ * Ismeretlen érték esetén üres, így a mező hibát jelez.
+ */
+export function selectedServices(values: readonly string[]): Service[] {
+  if (!values.every(isService)) return [];
+  return SERVICES.filter((service) => values.includes(service));
 }
 
 /** Szóközök levágása és belső szóközök (sortörések is) összevonása. */
@@ -161,8 +193,8 @@ export function validateField(
   isEmailFormatValid: EmailFormatCheck = matchesHtmlEmailRule,
 ): string | null {
   switch (field) {
-    case 'service':
-      return isService(values.service) ? null : MESSAGES.serviceMissing;
+    case 'services':
+      return selectedServices(values.services).length > 0 ? null : MESSAGES.servicesMissing;
     case 'settlement': {
       const value = normalizeText(values.settlement);
       if (value === '') return MESSAGES.settlementMissing;
@@ -211,7 +243,7 @@ export function buildSummaryRows(values: InquiryValues): SummaryRow[] {
   if (channel === null) throw new Error('A megkereséshez válaszmód szükséges.');
 
   const rows: SummaryRow[] = [
-    { label: 'Szolgáltatás', value: values.service },
+    { label: 'Szolgáltatás', value: selectedServices(values.services).join(', ') },
     { label: 'Település', value: normalizeText(values.settlement) },
     { label: 'Név', value: normalizeText(values.name) },
   ];
@@ -237,7 +269,8 @@ export interface InquiryEmail {
 /** A Neptun Olajnak küldött értesítő e-mail (csak szöveg, HTML nélkül). */
 export function buildInquiryEmail(values: InquiryValues): InquiryEmail {
   const rows = buildSummaryRows(values);
-  const subject = normalizeText(`Új megkeresés: ${values.service} – ${normalizeText(values.settlement)}`);
+  const services = selectedServices(values.services).join(', ');
+  const subject = normalizeText(`Új megkeresés: ${services} – ${normalizeText(values.settlement)}`);
   const body = rows
     .map(({ label, value }) => (value.includes('\n') ? `${label}:\n${value}` : `${label}: ${value}`))
     .join('\n');
@@ -255,8 +288,14 @@ export function coerceInquiry(input: unknown): InquiryValues {
     const value = source[key];
     return typeof value === 'string' ? value : '';
   };
+  // A korábbi, egyetlen szolgáltatást küldő űrlap (`service`) is érthető maradjon.
+  const services = Array.isArray(source.services)
+    ? source.services.filter((value): value is string => typeof value === 'string').slice(0, SERVICES.length * 2)
+    : typeof source.service === 'string'
+      ? [source.service]
+      : [];
   return {
-    service: text('service'),
+    services,
     settlement: text('settlement'),
     name: text('name'),
     business: text('business'),

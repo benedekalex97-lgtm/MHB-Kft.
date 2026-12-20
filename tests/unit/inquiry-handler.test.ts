@@ -4,7 +4,7 @@ import { RESEND_ENDPOINT, handleInquiry, type InquiryEnv } from '../../server/in
 const env: InquiryEnv = { RESEND_API_KEY: 're_test', MAIL_FROM: 'Weboldal <weboldal@neptunolaj.hu>' };
 
 const body = {
-  service: 'Ételmaradék-elszállítás',
+  services: ['Ételmaradék-elszállítás'],
   settlement: 'Balatonfüred',
   name: 'Nagy Péter',
   business: 'Parti Bisztró',
