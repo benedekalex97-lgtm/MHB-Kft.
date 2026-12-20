@@ -74,7 +74,9 @@ A sárga, szaggatott keretes mezők a bemutatón szándékosan látszanak.
 ### Szándékosan kimaradt (csak megerősítés után kerülhet vissza)
 
 - [ ] A régi oldalon szereplő további telefonszámok: +36 1 312 1790, +36 70 953 2817 (most csak a +36 1 269 2216 szerepel)
-- [ ] Alapítási év, tapasztalat évszáma, „100% magyar termék”
+- [ ] Alapítási év, tapasztalat évszáma, „100% magyar termék” (a régi oldal ellentmond magának: a Rólunk 1995-öt, a napraforgó-oldal 1998-at ír)
+- [ ] Használt sütőolaj: milyen jogcímen gyűjti a cég (MOHU-alvállalkozó, saját engedély, állati melléktermék), és ki fizet kinek. Részletek: `docs/audit-2026-12.md`
+- [ ] Étolaj szállítási területe (a régi oldal szerint „az ország teljes területén”)
 - [ ] Akciók és árak (a 2025. április 30-ig szóló ételmaradék-akció lejárt)
 - [ ] Engedélyek, tanúsítványok, partnerek, referenciák, kapacitás, válaszidő
 
